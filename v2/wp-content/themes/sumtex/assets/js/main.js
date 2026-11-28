@@ -235,7 +235,7 @@
 				if (el.classList.contains('js-count')) countUp(el);
 				io.unobserve(el);
 			});
-		}, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+		}, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
 		targets.forEach(function (el) {
 			if (el.closest('.fv')) { el.classList.add('is-in'); return; }
 			io.observe(el);
