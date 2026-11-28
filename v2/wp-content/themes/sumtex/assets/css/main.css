@@ -177,19 +177,20 @@ button { font: inherit; color: inherit; }
 	.menu-btn { display: inline-flex; }
 	.site-logo img { height: 24px; }
 }
-.drawer { position: fixed; inset: 0; z-index: 990; display: flex; align-items: center; padding: calc(var(--header-h) + 20px) var(--gutter) 40px; overflow-y: auto; -webkit-overflow-scrolling: touch; opacity: 0; visibility: hidden; transition: opacity .3s .35s, visibility 0s .7s; isolation: isolate; }
-.drawer.is-open { opacity: 1; visibility: visible; transition: opacity .2s; }
-/* 円が広がるのは背景の板だけ（中身ごと clip-path をかけると iPhone の Safari で中身が描かれない） */
-.drawer::before { content: ""; position: fixed; inset: 0; z-index: -2; background: var(--bg); -webkit-clip-path: circle(0 at calc(100% - 40px) 34px); clip-path: circle(0 at calc(100% - 40px) 34px); transition: -webkit-clip-path .7s var(--ease-io), clip-path .7s var(--ease-io); }
-.drawer.is-open::before { -webkit-clip-path: circle(150% at calc(100% - 40px) 34px); clip-path: circle(150% at calc(100% - 40px) 34px); transition: -webkit-clip-path .8s var(--ease-io), clip-path .8s var(--ease-io); }
-.drawer__grid { position: fixed; }
-.drawer__nav { position: relative; width: 100%; }
+.drawer { position: fixed; inset: 0; z-index: 990; display: flex; flex-direction: column; padding: calc(var(--header-h) + 24px) var(--gutter) 48px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: var(--bg); opacity: 0; visibility: hidden; transform: translateY(-12px); transition: opacity .35s, transform .5s var(--ease), visibility 0s .5s; }
+.drawer.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity .35s, transform .5s var(--ease); }
+.drawer__grid { position: fixed; animation-play-state: paused; }
+.drawer.is-open .drawer__grid { animation-play-state: running; }
+/* 中身が画面より高くても上が切れないよう、上下中央は margin:auto でそろえる */
+.drawer__nav { position: relative; width: 100%; margin-block: auto; }
 .drawer__nav ul li { border-bottom: 1px solid var(--line-d); }
-.drawer__nav ul a { display: flex; align-items: baseline; gap: 16px; padding: 16px 0; font-size: 18px; font-weight: 700; text-decoration: none; opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .7s var(--ease); }
-.drawer.is-open .drawer__nav ul a { opacity: 1; transform: none; transition-delay: .25s; }
-.drawer.is-open li:nth-child(2) a { transition-delay: .3s; } .drawer.is-open li:nth-child(3) a { transition-delay: .35s; } .drawer.is-open li:nth-child(4) a { transition-delay: .4s; } .drawer.is-open li:nth-child(5) a { transition-delay: .45s; } .drawer.is-open li:nth-child(6) a { transition-delay: .5s; }
+.drawer__nav ul a { display: flex; align-items: baseline; gap: 16px; padding: 14px 0; font-size: 17px; font-weight: 700; text-decoration: none; opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .7s var(--ease); }
+.drawer.is-open .drawer__nav ul a { opacity: 1; transform: none; transition-delay: .12s; }
+.drawer.is-open li:nth-child(2) a { transition-delay: .16s; } .drawer.is-open li:nth-child(3) a { transition-delay: .2s; } .drawer.is-open li:nth-child(4) a { transition-delay: .24s; } .drawer.is-open li:nth-child(5) a { transition-delay: .28s; } .drawer.is-open li:nth-child(6) a { transition-delay: .32s; }
 .drawer .contact-list { opacity: 0; transition: opacity .5s; }
-.drawer.is-open .contact-list { opacity: 1; transition-delay: .55s; }
+.drawer.is-open .contact-list { opacity: 1; transition-delay: .36s; }
+/* メニューを開いているあいだ、ヘッダーは地の色にそろえて重ならないようにする */
+.is-drawer-open .site-header { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 0 var(--line-d); transform: none; }
 .drawer__en { min-width: 6.4em; font-family: var(--f-en); font-size: 13px; font-weight: 500; letter-spacing: .26em; color: var(--orange); }
 .drawer .contact-list { margin-top: 28px; }
 
@@ -732,3 +733,19 @@ html.is-shot .clip-reveal::after, html.is-shot .clip-reveal::before { display: n
 .admin-bar .drawer { top: 32px; }
 @media (max-width: 782px) { .admin-bar .site-header, .admin-bar .drawer { top: 46px; } }
 @media (max-width: 600px) { .admin-bar .site-header { top: 0; } #wpadminbar { position: fixed; } .admin-bar .site-header { top: 46px; } }
+
+/* ---------- 軽くするための調整 ---------- */
+/* 画面に映っていない場所の動きは止める（main.js が .is-off を付け外しする） */
+.is-off, .is-off *, .is-off *::before, .is-off *::after { animation-play-state: paused !important; }
+.fv__grid, .sec-grid, .marquee > div, .site-footer__marquee > div, .fv__glow { will-change: transform; }
+@media (max-width: 767px) {
+	/* スマホではぼかし効果を使わず、半透明の板にする */
+	.sv-card__illust, .sys-row__illust, .chain__steps li { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(7, 17, 28, .85); }
+	.site-header.is-scrolled { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(7, 17, 28, .94); }
+	/* 背景の方眼はゆっくり、細かい目は省く */
+	.sec-grid, .page-hero__grid, .cta-band__grid, .drawer__grid { background-image: linear-gradient(var(--line-d) 1px, transparent 1px), linear-gradient(90deg, var(--line-d) 1px, transparent 1px); background-size: 80px 80px; animation-duration: 40s; }
+	.sec-grid--light { background-image: linear-gradient(rgba(14, 27, 40, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(14, 27, 40, .07) 1px, transparent 1px); }
+	.fv__glow { animation: none; }
+	.chain__bg img, .contact__photo img, .cta-band__photo img, .page-hero__photo img { animation: none; }
+}
+@media (max-width: 480px) { .fv__eyebrow { font-size: 11px; letter-spacing: .18em; gap: 10px; } .fv__eyebrow::before { width: 28px; } }

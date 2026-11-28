@@ -72,6 +72,7 @@
 	function ready() {
 		body.classList.add('is-ready');
 		startFv();
+		startCanvas();
 	}
 	if (loader && !reduce && !shot) {
 		body.classList.add('is-loading');
@@ -121,6 +122,8 @@
 	}
 
 	/* ---------- FV：canvas（横に流れる光の線＝生産ライン、走査線の先から散る火花） ---------- */
+	/* 重くならないよう：位置は毎フレーム測らず計算で出す／スマホは本数・解像度・コマ数を落とす／ローディング後に開始 */
+	var startCanvas = function () {};
 	(function () {
 		var cv = doc.querySelector('.fv__canvas');
 		if (!cv || reduce || shot || !cv.getContext) return;
@@ -128,65 +131,90 @@
 		var fv = doc.querySelector('.fv');
 		var stage = doc.querySelector('.fv__stage');
 		var tip = doc.querySelector('.fv__stage .spark');
-		var W = 0, H = 0, dpr = 1, streaks = [], sparks = [], running = true;
+		var W = 0, H = 0, dpr = 1, streaks = [], sparks = [], running = false, visible = true, mobile = false, frame = 0;
+		var geo = { cx: 0, cy: 0, r: 0 };
+		var colors = { o: '243,148,25', b: '41,171,226', w: '200,225,240' };
 		function mk(rand) {
 			var c = Math.random();
-			return { x: rand ? Math.random() * W : -200, y: Math.random() * H, len: 40 + Math.random() * 180, v: 0.6 + Math.random() * 2.4, a: 0.08 + Math.random() * 0.4, c: c < 0.12 ? '243,148,25' : (c < 0.3 ? '41,171,226' : '200,225,240') };
+			return { x: rand ? Math.random() * W : -200, y: Math.random() * H, len: 40 + Math.random() * 180, v: 0.6 + Math.random() * 2.4, a: 0.08 + Math.random() * 0.4, c: c < 0.12 ? colors.o : (c < 0.3 ? colors.b : colors.w) };
+		}
+		function measure() {
+			if (!stage) return;
+			var fr = fv.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+			geo.cx = sr.left - fr.left + sr.width / 2;
+			geo.cy = sr.top - fr.top + sr.height / 2;
+			geo.r = sr.width * (262 / 560);
 		}
 		function resize() {
-			dpr = Math.min(window.devicePixelRatio || 1, 2);
 			W = cv.clientWidth; H = cv.clientHeight;
+			mobile = W < 768;
+			dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
 			cv.width = W * dpr; cv.height = H * dpr;
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 			streaks = [];
-			var n = Math.round(Math.min(70, Math.max(26, W / 26)));
+			var n = mobile ? 16 : Math.round(Math.min(60, Math.max(26, W / 28)));
 			for (var i = 0; i < n; i++) streaks.push(mk(true));
+			measure();
+		}
+		// 走査線の角度は、CSS アニメーション（6秒で1回転）の経過時間から計算する
+		var scanAnim = null;
+		function scanAngle() {
+			if (!scanAnim && tip && tip.getAnimations) scanAnim = tip.getAnimations()[0] || null;
+			var t = scanAnim && scanAnim.currentTime != null ? scanAnim.currentTime : performance.now();
+			return -Math.PI / 2 + ((t % 6000) / 6000) * Math.PI * 2;
 		}
 		function emit() {
-			if (!tip || !stage) return;
-			var fr = fv.getBoundingClientRect(), sr = stage.getBoundingClientRect(), tr = tip.getBoundingClientRect();
-			var cx = sr.left - fr.left + sr.width / 2, cy = sr.top - fr.top + sr.height / 2;
-			var x = tr.left - fr.left + tr.width / 2, y = tr.top - fr.top + tr.height / 2;
-			var ang = Math.atan2(y - cy, x - cx);
-			for (var i = 0; i < 2; i++) {
+			if (!geo.r) return;
+			var ang = scanAngle();
+			var x = geo.cx + Math.cos(ang) * geo.r, y = geo.cy + Math.sin(ang) * geo.r;
+			var n = mobile ? 1 : 2;
+			for (var i = 0; i < n; i++) {
 				var a = ang + Math.PI / 2 + (Math.random() - 0.5) * 0.9, s = 1 + Math.random() * 3;
 				sparks.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 });
 			}
 		}
 		function loop() {
-			if (!running) return;
+			if (!running || !visible) { running = false; return; }
+			requestAnimationFrame(loop);
+			if (mobile && (frame++ & 1)) return; // スマホは 30 コマ
+			var step = mobile ? 2 : 1;
 			ctx.clearRect(0, 0, W, H);
+			ctx.lineWidth = 1;
 			for (var i = 0; i < streaks.length; i++) {
 				var s = streaks[i];
-				s.x += s.v;
+				s.x += s.v * step;
 				if (s.x - s.len > W) { streaks[i] = mk(false); continue; }
-				var g = ctx.createLinearGradient(s.x - s.len, 0, s.x, 0);
-				g.addColorStop(0, 'rgba(' + s.c + ',0)');
-				g.addColorStop(1, 'rgba(' + s.c + ',' + s.a + ')');
-				ctx.strokeStyle = g; ctx.lineWidth = 1;
+				if (mobile) {
+					ctx.strokeStyle = 'rgba(' + s.c + ',' + (s.a * 0.7) + ')';
+				} else {
+					var g = ctx.createLinearGradient(s.x - s.len, 0, s.x, 0);
+					g.addColorStop(0, 'rgba(' + s.c + ',0)');
+					g.addColorStop(1, 'rgba(' + s.c + ',' + s.a + ')');
+					ctx.strokeStyle = g;
+				}
 				ctx.beginPath(); ctx.moveTo(s.x - s.len, s.y); ctx.lineTo(s.x, s.y); ctx.stroke();
 			}
 			emit();
+			ctx.lineWidth = 1.2;
 			for (var j = sparks.length - 1; j >= 0; j--) {
 				var p = sparks[j];
-				p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life -= 0.022;
+				p.x += p.vx * step; p.y += p.vy * step; p.vy += 0.05 * step; p.life -= 0.022 * step;
 				if (p.life <= 0) { sparks.splice(j, 1); continue; }
 				ctx.strokeStyle = 'rgba(255,' + (150 + p.life * 80 | 0) + ',60,' + p.life + ')';
-				ctx.lineWidth = 1.2;
 				ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 3, p.y - p.vy * 3); ctx.stroke();
 			}
-			requestAnimationFrame(loop);
 		}
+		function go() { if (!running && visible) { running = true; requestAnimationFrame(loop); } }
 		resize();
 		window.addEventListener('resize', debounce(resize, 200));
+		window.addEventListener('scroll', debounce(measure, 150), { passive: true });
 		if ('IntersectionObserver' in window) {
 			new IntersectionObserver(function (en) {
-				var v = en[0].isIntersecting;
-				if (v && !running) { running = true; requestAnimationFrame(loop); }
-				if (!v) running = false;
+				visible = en[0].isIntersecting;
+				if (visible) go();
 			}).observe(fv);
 		}
-		requestAnimationFrame(loop);
+		startCanvas = function () { setTimeout(function () { measure(); go(); }, 600); };
 	})();
 
 	/* ---------- FV：図面のマウス追従 ---------- */
@@ -295,6 +323,15 @@
 				window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
 			});
 		}
+	})();
+
+	/* ---------- 画面に映っていない場所の動きを止める（軽くするため） ---------- */
+	(function () {
+		if (!('IntersectionObserver' in window) || reduce || shot) return;
+		var io = new IntersectionObserver(function (entries) {
+			entries.forEach(function (en) { en.target.classList.toggle('is-off', !en.isIntersecting); });
+		}, { rootMargin: '120px 0px' });
+		doc.querySelectorAll('.fv, .sec, .page-hero, .cta-band, .site-footer').forEach(function (el) { io.observe(el); });
 	})();
 
 	/* ---------- ドロワーメニュー ---------- */
