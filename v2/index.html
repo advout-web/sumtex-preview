@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ja" class="no-js">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUMTEX v2 FV 試作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.remove('no-js');</script>
+<style>
+:root{
+	--bg:#07111C; --bg2:#0C1A28; --line:rgba(160,205,230,.14); --text:#EAF2F7; --mute:#8DA3B3;
+	--blue:#29ABE2; --orange:#F39419; --en:'Barlow Condensed',sans-serif; --ja:'Zen Kaku Gothic New',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--ja);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+/* ---------- ローディング ---------- */
+.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);transition:clip-path 1s cubic-bezier(.77,0,.18,1);clip-path:inset(0 0 0 0)}
+.loader.is-done{clip-path:inset(0 0 100% 0)}
+.loader__mark{width:170px;height:170px;overflow:visible}
+.loader__mark *{fill:none;stroke-width:5;stroke-linecap:round}
+.loader__mark .c-b{stroke:var(--blue);stroke-dasharray:440;stroke-dashoffset:440;animation:draw 1.4s .1s cubic-bezier(.65,0,.35,1) forwards}
+.loader__mark .c-o{stroke:var(--orange);stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.4s .35s cubic-bezier(.65,0,.35,1) forwards}
+.loader__mark .sq{stroke:var(--orange);stroke-dasharray:300;stroke-dashoffset:300;animation:draw 1s .8s cubic-bezier(.65,0,.35,1) forwards}
+.loader__mark g{transform-origin:85px 85px;animation:spin 6s linear infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader__meta{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;font-family:var(--en);letter-spacing:.3em;color:var(--mute);font-size:13px}
+.loader__num{color:var(--text);font-size:15px;min-width:3.2em;text-align:right}
+.loader__bar{width:120px;height:1px;background:var(--line);position:relative;overflow:hidden}
+.loader__bar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--blue),var(--orange));transform-origin:left;transform:scaleX(var(--p,0))}
+
+/* ---------- ヘッダー ---------- */
+.hd{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,56px)}
+.hd__logo img{height:26px;display:block}
+.hd nav{display:flex;gap:34px;font-family:var(--en);letter-spacing:.22em;font-size:14px;color:var(--mute)}
+.hd nav a{position:relative}
+.hd nav a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--orange);transform:scaleX(0);transform-origin:right;transition:transform .4s}
+.hd nav a:hover{color:var(--text)}.hd nav a:hover::after{transform:scaleX(1);transform-origin:left}
+.hd__cta{border:1px solid rgba(243,148,25,.6);padding:11px 22px;font-family:var(--en);letter-spacing:.22em;font-size:13px;color:var(--text)}
+@media (max-width:900px){.hd nav{display:none}}
+
+/* ---------- FV ---------- */
+.fv{position:relative;min-height:100svh;overflow:hidden;isolation:isolate}
+.fv__grid{position:absolute;inset:-80px;z-index:-3;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(rgba(160,205,230,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,230,.05) 1px,transparent 1px);background-size:80px 80px,80px 80px,16px 16px,16px 16px;animation:grid 14s linear infinite;mask-image:radial-gradient(120% 90% at 70% 45%,#000 30%,transparent 80%)}
+@keyframes grid{to{transform:translate(80px,80px)}}
+.fv__glow{position:absolute;z-index:-2;width:70vmax;height:70vmax;right:-18vmax;top:-12vmax;border-radius:50%;background:radial-gradient(circle,rgba(41,171,226,.22),transparent 62%);animation:breathe 9s ease-in-out infinite}
+.fv__glow--o{right:auto;left:30%;top:50%;width:45vmax;height:45vmax;background:radial-gradient(circle,rgba(243,148,25,.14),transparent 62%);animation-delay:-4s}
+@keyframes breathe{50%{transform:scale(1.12) translate(-3%,3%);opacity:.7}}
+.fv__canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+
+.fv__inner{position:relative;min-height:100svh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;padding:110px clamp(20px,4vw,56px) 90px}
+.fv__eyebrow{display:flex;gap:14px;align-items:center;font-family:var(--en);font-size:13px;letter-spacing:.32em;color:var(--mute)}
+.fv__eyebrow::before{content:"";width:46px;height:1px;background:var(--orange)}
+.fv__en{margin-top:26px;font-family:var(--en);font-weight:700;font-size:clamp(64px,9.6vw,156px);line-height:.88;letter-spacing:.01em;text-transform:uppercase}
+.fv__en span{display:block;overflow:hidden}
+.fv__en b{display:inline-block;font-weight:inherit;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.19,1,.22,1)}
+.is-ready .fv__en b{transform:none}
+.fv__en span:nth-child(2) b{transition-delay:.12s}
+.fv__en .is-outline{color:transparent;-webkit-text-stroke:1.4px var(--text)}
+.fv__en .swap{animation:swap 7s steps(1) infinite 2.4s}
+@keyframes swap{0%{color:var(--text);-webkit-text-stroke:0}50%{color:transparent;-webkit-text-stroke:1.4px var(--text)}}
+.fv__en .swap2{animation:swap2 7s steps(1) infinite 2.4s}
+@keyframes swap2{0%{color:transparent;-webkit-text-stroke:1.4px var(--text)}50%{color:var(--text);-webkit-text-stroke:0}}
+.fv__ja{margin-top:34px;font-size:clamp(24px,2.6vw,38px);font-weight:900;letter-spacing:.12em}
+.fv__ja .ch{display:inline-block;opacity:0;transform:translateY(.6em) rotate(8deg);filter:blur(6px);transition:opacity .7s,transform .9s cubic-bezier(.19,1,.22,1),filter .7s;transition-delay:calc(.6s + var(--i)*.06s)}
+.is-ready .fv__ja .ch{opacity:1;transform:none;filter:none}
+.fv__ja .ch.wave{animation:wave 6s ease-in-out infinite;animation-delay:calc(3s + var(--i)*.08s)}
+@keyframes wave{0%,8%,100%{transform:none;color:var(--text)}4%{transform:translateY(-.22em);color:var(--orange)}}
+.fv__lead{margin-top:20px;max-width:30em;line-height:2;color:var(--mute);font-size:15px}
+.fv__make{margin-top:34px;display:flex;align-items:center;gap:16px;font-family:var(--en);letter-spacing:.28em;font-size:14px;color:var(--mute)}
+.fv__make::before{content:"WE MAKE"}
+.fv__make i{width:34px;height:1px;background:var(--line)}
+.rot{position:relative;height:1.6em;min-width:11em;overflow:hidden;color:var(--text);font-family:var(--ja);letter-spacing:.14em;font-size:16px;font-weight:700}
+.rot span{position:absolute;left:0;top:0;line-height:1.6em;transform:translateY(100%);opacity:0;transition:transform .7s cubic-bezier(.19,1,.22,1),opacity .5s}
+.rot span.is-active{transform:none;opacity:1}
+.rot span.is-prev{transform:translateY(-100%);opacity:0}
+
+/* シンボル（ロゴのマークを図面として、常に回り続ける） */
+.fv__stage{position:relative;aspect-ratio:1;width:min(42vw,560px);justify-self:center}
+.fv__stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring{fill:none;stroke:var(--line);stroke-width:1}
+.ticks{fill:none;stroke:rgba(160,205,230,.35);stroke-width:1;stroke-dasharray:1 9}
+.r1{transform-origin:280px 280px;animation:spin 60s linear infinite}
+.r2{transform-origin:280px 280px;animation:spin 38s linear infinite reverse}
+.mark-b{fill:none;stroke:var(--blue);stroke-width:3;transform-origin:328px 232px;animation:orbitB 16s ease-in-out infinite}
+.mark-o{fill:none;stroke:var(--orange);stroke-width:3;transform-origin:236px 324px;animation:orbitO 16s ease-in-out infinite}
+.mark-s{fill:none;stroke:var(--orange);stroke-width:3;transform-origin:325px 240px;animation:sq 12s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes orbitB{50%{transform:translate(-8px,6px) scale(1.03)}}
+@keyframes orbitO{50%{transform:translate(8px,-6px) scale(.97)}}
+@keyframes sq{0%{transform:rotate(-4deg)}25%{transform:rotate(86deg)}50%{transform:rotate(176deg)}75%{transform:rotate(266deg)}100%{transform:rotate(356deg)}}
+.center{stroke:rgba(234,242,247,.35);stroke-width:1;stroke-dasharray:14 5 2 5;animation:dash 4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-52}}
+.dim{stroke:var(--mute);stroke-width:1}
+.dim-t{fill:var(--mute);font-family:var(--en);font-size:15px;letter-spacing:.1em}
+.scan{stroke:var(--blue);stroke-width:1.2;opacity:.8;transform-origin:280px 280px;animation:spin 6s linear infinite}
+.spark{fill:var(--orange);transform-origin:280px 280px;animation:spin 6s linear infinite}
+.fv__index{position:absolute;right:clamp(20px,4vw,56px);bottom:38px;display:flex;gap:28px;list-style:none;font-family:var(--en);letter-spacing:.2em;font-size:12px;color:var(--mute)}
+.fv__index li{position:relative;padding-top:12px;min-width:92px}
+.fv__index li::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line)}
+.fv__index li::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--orange);transform:scaleX(0);transform-origin:left}
+.fv__index li.is-active{color:var(--text)}
+.fv__index li.is-active::after{animation:prog 3.2s linear forwards}
+@keyframes prog{to{transform:scaleX(1)}}
+.fv__index b{display:block;font-family:var(--ja);font-size:13px;letter-spacing:.08em;margin-top:4px;font-weight:500}
+.fv__scroll{position:absolute;left:clamp(20px,4vw,56px);bottom:38px;font-family:var(--en);letter-spacing:.3em;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:12px}
+.fv__scroll i{width:1px;height:46px;background:var(--line);position:relative;overflow:hidden}
+.fv__scroll i::after{content:"";position:absolute;inset:0;background:var(--orange);animation:drop 2s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes drop{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+/* 流れる大文字の帯 */
+.marquee{position:absolute;left:0;right:0;bottom:118px;z-index:-1;white-space:nowrap;font-family:var(--en);font-weight:700;font-size:clamp(80px,13vw,210px);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(160,205,230,.09);pointer-events:none}
+.marquee div{display:inline-block;animation:mq 60s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+@media (max-width:900px){
+	.fv__inner{grid-template-columns:1fr;padding-top:96px}
+	.fv__stage{grid-row:1;width:min(78vw,380px);margin:0 auto -10px}
+	.fv__index{left:20px;right:20px;gap:10px;bottom:24px}
+	.fv__index li{min-width:0;flex:1}
+	.fv__scroll{display:none}
+}
+.no-js .fv__en b,.no-js .fv__ja .ch{transform:none;opacity:1;filter:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fv__en b,.fv__ja .ch{transform:none;opacity:1;filter:none}.loader{display:none}}
+</style>
+</head>
+<body>
+<div class="loader" aria-hidden="true">
+	<svg class="loader__mark" viewBox="0 0 170 170"><g>
+		<circle class="c-b" cx="100" cy="66" r="56" transform="rotate(-90 100 66)"/>
+		<circle class="c-o" cx="62" cy="106" r="54" transform="rotate(90 62 106)"/>
+		<rect class="sq" x="80" y="36" width="58" height="58" transform="rotate(6 109 65)"/>
+	</g></svg>
+	<div class="loader__meta"><span>SUMTEX</span><span class="loader__bar"><i></i></span><span class="loader__num">000</span></div>
+</div>
+
+<header class="hd">
+	<a class="hd__logo" href="#"><img src="logo-white.png" alt="サムテックス株式会社"></a>
+	<nav><a href="#">SERVICE</a><a href="#">COMPANY</a><a href="#">TOPIX</a><a href="#">ACCESS</a></nav>
+	<a class="hd__cta" href="#">CONTACT</a>
+</header>
+
+<section class="fv">
+	<div class="fv__grid"></div><div class="fv__glow"></div><div class="fv__glow fv__glow--o"></div>
+	<canvas class="fv__canvas"></canvas>
+	<div class="marquee" aria-hidden="true"><div>RESIN&nbsp;·&nbsp;METAL&nbsp;·&nbsp;MOLD&nbsp;·&nbsp;MACHINE&nbsp;·&nbsp;RESIN&nbsp;·&nbsp;METAL&nbsp;·&nbsp;MOLD&nbsp;·&nbsp;MACHINE&nbsp;·&nbsp;</div></div>
+	<div class="fv__inner">
+		<div class="fv__copy">
+			<p class="fv__eyebrow">SUMTEX Co., Ltd.&nbsp;&nbsp;/&nbsp;&nbsp;滋賀県守山市</p>
+			<h1 class="fv__en"><span><b class="swap">Total</b></span><span><b class="swap2 is-outline">Engineering.</b></span></h1>
+			<p class="fv__ja js-chars">総合技術で、勝負する。</p>
+			<p class="fv__lead">樹脂成型から金属加工、金型、エアー自動機の設計・製造まで。<br>培ってきた技術を組み合わせ、お客様の図面をかたちにします。</p>
+			<p class="fv__make"><i></i><span class="rot js-rotate"><span>樹脂成型</span><span>金属加工</span><span>金型・試作</span><span>エアー自動機</span></span></p>
+		</div>
+		<div class="fv__stage" aria-hidden="true">
+			<svg viewBox="0 0 560 560">
+				<g class="r1"><circle class="ring" cx="280" cy="280" r="262"/><circle class="ticks" cx="280" cy="280" r="252" style="stroke-width:10"/></g>
+				<g class="r2"><circle class="ring" cx="280" cy="280" r="214" stroke-dasharray="4 10"/></g>
+				<line class="center" x1="40" y1="232" x2="520" y2="232"/><line class="center" x1="328" y1="40" x2="328" y2="470"/>
+				<line class="center" x1="60" y1="324" x2="440" y2="324"/><line class="center" x1="236" y1="120" x2="236" y2="520"/>
+				<circle class="mark-b" cx="328" cy="232" r="118"/>
+				<circle class="mark-o" cx="236" cy="324" r="112"/>
+				<rect class="mark-s" x="270" y="185" width="110" height="110"/>
+				<line class="scan" x1="280" y1="280" x2="280" y2="18"/>
+				<circle class="spark" cx="280" cy="18" r="4"/>
+				<g><line class="dim" x1="124" y1="470" x2="348" y2="470"/><line class="dim" x1="124" y1="462" x2="124" y2="478"/><line class="dim" x1="348" y1="462" x2="348" y2="478"/><text class="dim-t" x="214" y="494">φ224</text></g>
+				<g><line class="dim" x1="476" y1="114" x2="476" y2="350"/><line class="dim" x1="468" y1="114" x2="484" y2="114"/><line class="dim" x1="468" y1="350" x2="484" y2="350"/><text class="dim-t" x="490" y="238" transform="rotate(90 490 238)">φ236</text></g>
+			</svg>
+		</div>
+	</div>
+	<p class="fv__scroll"><i></i>SCROLL</p>
+	<ol class="fv__index">
+		<li>01<b>樹脂成型</b></li><li>02<b>金属加工</b></li><li>03<b>金型・試作</b></li><li>04<b>自動機</b></li>
+	</ol>
+</section>
+
+<script>
+(function(){
+	var doc=document, body=doc.body, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+	/* 文字分割 */
+	doc.querySelectorAll('.js-chars').forEach(function(el){
+		var t=el.textContent; el.textContent=''; el.setAttribute('aria-label',t);
+		Array.prototype.forEach.call(t,function(ch,i){var s=doc.createElement('span');s.className='ch wave';s.style.setProperty('--i',i);s.textContent=ch;s.setAttribute('aria-hidden','true');el.appendChild(s);});
+	});
+	/* ローディング（数字とバー） */
+	var loader=doc.querySelector('.loader'), num=loader.querySelector('.loader__num'), bar=loader.querySelector('.loader__bar');
+	var t0=performance.now(), dur=2000, loaded=false;
+	addEventListener('load',function(){loaded=true;});
+	(function tick(now){
+		var p=Math.min(1,(now-t0)/dur); if(!loaded&&p>.9)p=.9;
+		num.textContent=String(Math.round(p*100)).padStart(3,'0'); bar.style.setProperty('--p',p);
+		if(p<1&&!(now-t0>5000)) requestAnimationFrame(tick); else { loader.classList.add('is-done'); setTimeout(function(){body.classList.add('is-ready');},350); setTimeout(function(){loader.remove();},1300); start(); }
+	})(t0);
+	if(reduce){loader.remove();body.classList.add('is-ready');}
+	/* WE MAKE の切り替えと番号の連動 */
+	function start(){
+		var w=doc.querySelectorAll('.js-rotate span'), li=doc.querySelectorAll('.fv__index li'), cur=0;
+		w[0].classList.add('is-active'); li[0].classList.add('is-active');
+		if(reduce)return;
+		setInterval(function(){
+			var prev=cur; cur=(cur+1)%w.length;
+			w.forEach(function(e){e.classList.remove('is-prev')}); w[prev].classList.remove('is-active'); w[prev].classList.add('is-prev'); w[cur].classList.add('is-active');
+			li.forEach(function(e){e.classList.remove('is-active')}); void li[cur].offsetWidth; li[cur].classList.add('is-active');
+		},3200);
+	}
+	/* 背景キャンバス：加工の火花と、横に流れる光の線（ライン＝生産ライン） */
+	var cv=doc.querySelector('.fv__canvas'); if(reduce||!cv.getContext)return;
+	var ctx=cv.getContext('2d'), W=0,H=0,dpr=1, streaks=[], sparks=[];
+	function resize(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+		streaks=[];var n=Math.round(Math.min(70,Math.max(26,W/26)));for(var i=0;i<n;i++)streaks.push(mk(true));}
+	function mk(rand){var c=Math.random();return{x:rand?Math.random()*W:-200,y:Math.random()*H,len:40+Math.random()*180,v:.6+Math.random()*2.4,a:.08+Math.random()*.4,c:c<.12?'243,148,25':(c<.3?'41,171,226':'200,225,240')};}
+	var stage=doc.querySelector('.fv__stage'), fvEl=doc.querySelector('.fv');
+	var tip=doc.querySelector('.spark');
+	function emit(){var sr=stage.getBoundingClientRect(), fr=fvEl.getBoundingClientRect(), tr=tip.getBoundingClientRect();
+		var cx=sr.left-fr.left+sr.width/2, cy=sr.top-fr.top+sr.height/2;
+		var x=tr.left-fr.left+tr.width/2, y=tr.top-fr.top+tr.height/2, ang=Math.atan2(y-cy,x-cx);
+		for(var i=0;i<2;i++){var a=ang+Math.PI/2+(Math.random()-.5)*.9, s=1+Math.random()*3;sparks.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1});}}
+	function loop(){ctx.clearRect(0,0,W,H);
+		for(var i=0;i<streaks.length;i++){var s=streaks[i];s.x+=s.v;if(s.x-s.len>W)streaks[i]=mk(false);
+			var g=ctx.createLinearGradient(s.x-s.len,0,s.x,0);g.addColorStop(0,'rgba('+s.c+',0)');g.addColorStop(1,'rgba('+s.c+','+s.a+')');
+			ctx.strokeStyle=g;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(s.x-s.len,s.y);ctx.lineTo(s.x,s.y);ctx.stroke();}
+		emit();
+		for(var j=sparks.length-1;j>=0;j--){var p=sparks[j];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.life-=.022;if(p.life<=0){sparks.splice(j,1);continue;}
+			ctx.strokeStyle='rgba(255,'+(150+p.life*80|0)+',60,'+p.life+')';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*3,p.y-p.vy*3);ctx.stroke();}
+		requestAnimationFrame(loop);}
+	resize();addEventListener('resize',resize);requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
