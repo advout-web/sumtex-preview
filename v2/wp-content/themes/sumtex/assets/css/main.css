@@ -695,19 +695,27 @@ button { font: inherit; color: inherit; }
 .reveal-stagger.is-in > *:nth-child(2) { transition-delay: .12s; } .reveal-stagger.is-in > *:nth-child(3) { transition-delay: .24s; } .reveal-stagger.is-in > *:nth-child(4) { transition-delay: .36s; } .reveal-stagger.is-in > *:nth-child(5) { transition-delay: .48s; } .reveal-stagger.is-in > *:nth-child(n+6) { transition-delay: .6s; }
 .js-split .ch { display: inline-block; opacity: 0; transform: translateY(.7em); transition: opacity .6s, transform .9s var(--ease); transition-delay: calc(var(--i) * .03s); }
 .js-split.is-in .ch { opacity: 1; transform: none; }
-.clip-reveal { clip-path: inset(0 100% 0 0); transition: clip-path 1.4s var(--ease-io); }
-.clip-reveal.is-in { clip-path: inset(0 0 0 0); }
+/* 写真は、上にかぶせた板がすべり抜けて現れる（clip-path だと画面内と判定されないため板で隠す） */
+.clip-reveal { --cover: var(--bg); }
+.light .clip-reveal { --cover: var(--paper); }
+.clip-reveal::after { content: ""; position: absolute; inset: -1px; z-index: 2; background: var(--cover); transform-origin: right; transition: transform 1.4s var(--ease-io); pointer-events: none; }
+.clip-reveal::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; z-index: 3; width: 3px; background: var(--orange); transform: translateX(-10px); opacity: 0; pointer-events: none; }
+.clip-reveal.is-in::after { transform: scaleX(0); }
+.clip-reveal.is-in::before { animation: clip-bar 1.4s var(--ease-io); }
+@keyframes clip-bar { 0% { opacity: 1; left: 0; } 99% { opacity: 1; left: 100%; } 100% { opacity: 0; left: 100%; } }
+.clip-reveal { position: relative; }
+.about__photo.clip-reveal { position: absolute; }
 .no-js .reveal, .no-js .reveal-stagger > *, .no-js .js-split .ch, .no-js .fv__en b, .no-js .fv__ja .ch { opacity: 1; transform: none; filter: none; }
-.no-js .clip-reveal { clip-path: none; }
+.no-js .clip-reveal::after { display: none; }
 .no-js .loader { display: none; }
 html.is-shot .loader { display: none !important; }
 html.is-shot .fv, html.is-shot .fv__inner { min-height: 900px; }
 html.is-shot .reveal, html.is-shot .reveal-stagger > *, html.is-shot .js-split .ch, html.is-shot .fv__en b, html.is-shot .fv__ja .ch { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
-html.is-shot .clip-reveal { clip-path: none !important; }
+html.is-shot .clip-reveal::after, html.is-shot .clip-reveal::before { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 	.reveal, .reveal-stagger > *, .js-split .ch, .fv__en b, .fv__ja .ch { opacity: 1; transform: none; filter: none; }
-	.clip-reveal { clip-path: none; }
+	.clip-reveal::after, .clip-reveal::before { display: none; }
 	.loader { display: none; }
 	.il-product, .il-spark { opacity: 1; }
 	.il-path { stroke-dashoffset: 0; }
