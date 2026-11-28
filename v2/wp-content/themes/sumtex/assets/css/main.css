@@ -204,7 +204,7 @@ button { font: inherit; color: inherit; }
 .fv__inner { position: relative; min-height: 100svh; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 24px; padding: calc(var(--header-h) + 40px) var(--gutter) 120px; }
 .fv__eyebrow { display: flex; gap: 14px; align-items: center; font-family: var(--f-en); font-size: 13px; letter-spacing: .32em; color: var(--mute); }
 .fv__eyebrow::before { content: ""; width: 46px; height: 1px; background: var(--orange); }
-.fv__en { margin-top: 24px; font-family: var(--f-en); font-weight: 700; font-size: clamp(64px, 9.4vw, 156px); line-height: .88; letter-spacing: .01em; text-transform: uppercase; }
+.fv__en { margin-top: 24px; font-family: var(--f-en); font-weight: 700; font-size: clamp(50px, 7.4vw, 132px); white-space: nowrap; line-height: .88; letter-spacing: .01em; text-transform: uppercase; }
 .fv__en span { display: block; overflow: hidden; padding-bottom: .04em; }
 .fv__en b { display: inline-block; font-weight: inherit; transform: translateY(105%); transition: transform 1.1s var(--ease); }
 .is-ready .fv__en b { transform: none; }
@@ -726,3 +726,9 @@ html.is-shot .clip-reveal::after, html.is-shot .clip-reveal::before { display: n
 	.il-product, .il-spark { opacity: 1; }
 	.il-path { stroke-dashoffset: 0; }
 }
+
+/* ログイン中の管理バーの分だけヘッダーを下げる */
+.admin-bar .site-header { top: 32px; }
+.admin-bar .drawer { top: 32px; }
+@media (max-width: 782px) { .admin-bar .site-header, .admin-bar .drawer { top: 46px; } }
+@media (max-width: 600px) { .admin-bar .site-header { top: 0; } #wpadminbar { position: fixed; } .admin-bar .site-header { top: 46px; } }
