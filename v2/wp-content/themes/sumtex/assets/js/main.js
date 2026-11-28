@@ -148,11 +148,11 @@
 		function resize() {
 			W = cv.clientWidth; H = cv.clientHeight;
 			mobile = W < 768;
-			dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+			dpr = mobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 			cv.width = W * dpr; cv.height = H * dpr;
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 			streaks = [];
-			var n = mobile ? 16 : Math.round(Math.min(60, Math.max(26, W / 28)));
+			var n = mobile ? 6 : Math.round(Math.min(60, Math.max(26, W / 28)));
 			for (var i = 0; i < n; i++) streaks.push(mk(true));
 			measure();
 		}
@@ -269,7 +269,7 @@
 			io.observe(el);
 		});
 		// 英字の見出しは、画面に入っているあいだ数秒おきにもう一度入れ替わる
-		setInterval(function () {
+		if (window.innerWidth >= 768) setInterval(function () {
 			doc.querySelectorAll('.js-scramble.is-in').forEach(function (el) {
 				var r = el.getBoundingClientRect();
 				if (r.top < window.innerHeight && r.bottom > 0 && Math.random() < 0.5) scramble(el);
@@ -282,8 +282,8 @@
 		var header = doc.getElementById('site-header');
 		var progress = doc.querySelector('.scroll-progress');
 		var pagetop = doc.querySelector('.pagetop');
-		var paras = (reduce || shot) ? [] : doc.querySelectorAll('.js-parallax');
-		var drifts = (reduce || shot) ? [] : doc.querySelectorAll('.js-drift');
+		var paras = (reduce || shot || window.innerWidth < 768) ? [] : doc.querySelectorAll('.js-parallax');
+		var drifts = (reduce || shot || window.innerWidth < 768) ? [] : doc.querySelectorAll('.js-drift');
 		var lastY = window.pageYOffset, ticking = false;
 		function onScroll() {
 			var y = window.pageYOffset, vh = window.innerHeight;
